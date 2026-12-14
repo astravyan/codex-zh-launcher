@@ -1,6 +1,6 @@
 # Codex 中文启动器（Codex Chinese Launcher）
 
-一键让 **Codex Desktop（Windows）** 以简体中文启动的外部启动器。双击即用，不修改 Codex 安装文件。
+一键让 **Codex Desktop（Windows）** 以简体中文启动的外部启动器(大肥鱼牌）。双击即用，不修改 Codex 安装文件。
 
 <p>
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6">
