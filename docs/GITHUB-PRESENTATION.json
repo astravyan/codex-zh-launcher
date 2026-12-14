@@ -1,0 +1,16 @@
+{
+  "description": "Codex 中文启动器（Windows）：一键启动简体中文 Codex Desktop，修复代理/VPN 下 enable_i18n 门控导致汉化失效。",
+  "homepage": "https://github.com/astravyan/codex-zh-launcher/releases/latest",
+  "topics": [
+    "codex",
+    "openai-codex",
+    "codex-desktop",
+    "codex-chinese",
+    "chinese-localization",
+    "localization",
+    "i18n",
+    "windows",
+    "electron",
+    "wpf"
+  ]
+}

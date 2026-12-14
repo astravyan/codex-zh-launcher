@@ -1,10 +1,19 @@
 * text=auto
 
-*.cs   text diff=csharp
-*.js   text
-*.json text
-*.ps1  text
-*.sh   text eol=lf
-*.cmd  text eol=crlf
-*.exe  binary
-*.png  binary
+*.cs text eol=crlf
+*.ps1 text eol=crlf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.swift text eol=lf
+*.sh text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.manifest text eol=crlf
+
+*.exe binary
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary

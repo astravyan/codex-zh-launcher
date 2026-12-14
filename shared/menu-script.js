@@ -35,17 +35,9 @@
         return copy;
       };
       globalThis.__codexZhTranslateMenuSnapshot = function (snapshot) { return translateSnapshot(snapshot); };
-      var previousPatch = globalThis.__codexZhMenuServicePatch;
-      // 记录原始 services 而非代理，重复进入时才能正确还原并避免多层代理叠加。
-      var originalServices = (previousPatch && previousPatch.owner === owner && previousPatch.original)
-        ? previousPatch.original : services;
-      var alreadyPatched = !!previousPatch && previousPatch.owner === owner &&
-        previousPatch.version === 3 && !!previousPatch.proxy && owner.appServices === previousPatch.proxy;
-      if (!alreadyPatched) {
-        if (previousPatch && previousPatch.owner && typeof previousPatch.owner.setAppServices === 'function') {
-          try { previousPatch.owner.setAppServices(previousPatch.original); } catch (_) {}
-        }
-        var originalMenu = originalServices.applicationMenu;
+      if (!globalThis.__codexZhMenuServicePatch) {
+        var originalServices = services;
+        var originalMenu = services.applicationMenu;
         var menuProxy = new Proxy(originalMenu, {
           get: function (target, key) {
             if (key === 'getSnapshot') return function () {
@@ -66,7 +58,7 @@
           }
         });
         owner.setAppServices(servicesProxy);
-        globalThis.__codexZhMenuServicePatch = { owner: owner, original: originalServices, proxy: servicesProxy, version: 3 };
+        globalThis.__codexZhMenuServicePatch = { owner: owner, original: originalServices, version: 2 };
       }
       await owner.appServices.applicationMenu.getSnapshot();
       return JSON.stringify({

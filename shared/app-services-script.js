@@ -20,7 +20,7 @@
               code.indexOf('setAppHost') < 0) continue;
           var owner = runtime(id);
           var previousPatch = globalThis.__codexZhMenuServicePatch;
-          if (previousPatch && previousPatch.owner === owner && previousPatch.version !== 3) {
+          if (previousPatch && previousPatch.owner === owner && previousPatch.version !== 2) {
             owner.setAppServices(previousPatch.original);
             delete globalThis.__codexZhMenuServicePatch;
           }

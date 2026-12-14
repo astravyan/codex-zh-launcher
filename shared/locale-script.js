@@ -66,7 +66,7 @@
   });
   if (response && response.responseType === 'success') {
     window.setTimeout(function () { window.location.reload(); }, 600);
-    return JSON.stringify({ status: 'ok', locale: locale, willReload: true });
+    return JSON.stringify({ status: 'ok', locale: locale });
   }
   return JSON.stringify({ status: 'partial', locale: locale, response: response });
 })()

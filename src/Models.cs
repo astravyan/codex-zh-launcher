@@ -30,7 +30,6 @@ namespace CodexZhLauncher
     {
         public bool Started;
         public bool LocaleApplied;
-        public bool LocaleUiConfirmed;
         public bool MenuApplied;
         public uint ProcessId;
         public int RendererPort;
@@ -38,6 +37,8 @@ namespace CodexZhLauncher
         public string Message;
         public string LocaleDetail;
         public string MenuDetail;
+        public CodexProcessInfo SessionProcess;
+        public CodexInstall SessionInstall;
 
         public bool Complete
         {
@@ -57,3 +58,4 @@ namespace CodexZhLauncher
         }
     }
 }
+

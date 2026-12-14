@@ -14,8 +14,6 @@ namespace CodexZhLauncher
         private const string MenuResource = "CodexZhLauncher.Shared.menu-script.js";
         private const string TranslationsResource = "CodexZhLauncher.Shared.menu-translations.json";
         private static readonly JavaScriptSerializer Serializer = new JavaScriptSerializer();
-        private static readonly object ResourceSync = new object();
-        private static readonly Dictionary<string, string> ResourceCache = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, Dictionary<string, string>> TranslationGroups =
             LoadTranslationGroups();
 
@@ -32,16 +30,26 @@ namespace CodexZhLauncher
 
         public static string BuildI18nBootstrap()
         {
-            var script = ReadResource(I18nBootstrapResource)
-                .Replace("__CONFIG_ID_JSON__", Serializer.Serialize(Constants.StatsigConfigId));
-            EnsureResolved(script, "__CONFIG_ID_JSON__");
-            return script;
+            return BuildI18nBootstrap(true);
+        }
+
+        public static string BuildI18nBootstrap(bool forceEnabled)
+        {
+            // Prefix the gate switch the script reads; false reproduces the pre-fix
+            // state (English UI) so a self test can compare both runs.
+            return "var __CODEX_ZH_GATE__ = " + (forceEnabled ? "true" : "false") + ";\n" +
+                ReadResource(I18nBootstrapResource);
         }
 
         public static string BuildLocaleVerification(string locale)
         {
             return ReadResource("CodexZhLauncher.Shared.locale-verification.js")
                 .Replace("__LOCALE_JSON__", Serializer.Serialize(locale));
+        }
+
+        public static string BuildI18nStateProbe()
+        {
+            return "JSON.stringify(globalThis.__codexZhI18nState || {})";
         }
 
         public static string BuildAppServicesProbe()
@@ -77,17 +85,26 @@ namespace CodexZhLauncher
             var macMenu = BuildMenuScriptForPlatform("macos");
             var verification = BuildLocaleVerification("zh-CN");
             EnsureResolved(verification, "__LOCALE_JSON__");
+            if (verification.IndexOf("controlsInspected", StringComparison.Ordinal) < 0 ||
+                verification.IndexOf("rendered", StringComparison.Ordinal) < 0 ||
+                verification.IndexOf("ui-not-rendered", StringComparison.Ordinal) < 0)
+                throw new InvalidOperationException("页面语言检测缺少未渲染区分。 ");
             if (LocalizationRuntime.HasStatus("{\"status\":\"partial\",\"bootstrap\":{\"status\":\"ok\"}}", "ok") ||
                 LocalizationRuntime.HasStatus("invalid {\"status\":\"ok\"}", "ok") ||
                 !LocalizationRuntime.HasStatus("{\"status\":\"ok\",\"setting\":{\"status\":\"partial\"}}", "ok"))
                 throw new InvalidOperationException("汉化状态必须来自有效 JSON 的顶层 status。");
-            if (bootstrap.IndexOf(Constants.StatsigConfigId, StringComparison.Ordinal) < 0 ||
-                bootstrap.IndexOf("__CONFIG_ID_JSON__", StringComparison.Ordinal) >= 0 ||
+            var simulatedBootstrap = BuildI18nBootstrap(false);
+            if (bootstrap.IndexOf("72216192", StringComparison.Ordinal) < 0 ||
                 bootstrap.IndexOf("enable_i18n", StringComparison.Ordinal) < 0 ||
                 bootstrap.IndexOf("locale_source", StringComparison.Ordinal) < 0 ||
+                bootstrap.IndexOf("__STATSIG__", StringComparison.Ordinal) < 0 ||
                 bootstrap.IndexOf("getDynamicConfig", StringComparison.Ordinal) < 0 ||
-                bootstrap.IndexOf("getLayer", StringComparison.Ordinal) < 0)
-                throw new InvalidOperationException("i18n 引导脚本缺少必要的动态配置补丁。 ");
+                bootstrap.IndexOf("getLayer", StringComparison.Ordinal) < 0 ||
+                bootstrap.IndexOf("values_updated", StringComparison.Ordinal) < 0 ||
+                bootstrap.IndexOf("__CODEX_ZH_GATE__ = true", StringComparison.Ordinal) < 0)
+                throw new InvalidOperationException("i18n 引导脚本缺少 Statsig 门控补丁。 ");
+            if (simulatedBootstrap.IndexOf("__CODEX_ZH_GATE__ = false", StringComparison.Ordinal) < 0)
+                throw new InvalidOperationException("i18n 引导脚本缺少模拟开关。 ");
             if (locale.IndexOf("localeOverride", StringComparison.Ordinal) < 0 ||
                 locale.IndexOf("vscode://codex/set-setting", StringComparison.Ordinal) < 0)
                 throw new InvalidOperationException("语言脚本缺少官方设置接口。 ");
@@ -133,21 +150,12 @@ namespace CodexZhLauncher
 
         private static string ReadResource(string name)
         {
-            lock (ResourceSync)
+            var assembly = Assembly.GetExecutingAssembly();
+            using (var stream = assembly.GetManifestResourceStream(name))
             {
-                string cached;
-                if (ResourceCache.TryGetValue(name, out cached)) return cached;
-                var assembly = Assembly.GetExecutingAssembly();
-                using (var stream = assembly.GetManifestResourceStream(name))
-                {
-                    if (stream == null) throw new InvalidOperationException("缺少嵌入资源：" + name);
-                    using (var reader = new StreamReader(stream, new UTF8Encoding(false), true))
-                    {
-                        var text = reader.ReadToEnd();
-                        ResourceCache[name] = text;
-                        return text;
-                    }
-                }
+                if (stream == null) throw new InvalidOperationException("缺少嵌入资源：" + name);
+                using (var reader = new StreamReader(stream, new UTF8Encoding(false), true))
+                    return reader.ReadToEnd();
             }
         }
 
@@ -158,4 +166,3 @@ namespace CodexZhLauncher
         }
     }
 }
-
